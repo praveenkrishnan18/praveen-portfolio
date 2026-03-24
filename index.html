@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Praveen Krishnan | Data Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #27187E;
+    --navy-80: rgba(39,24,126,0.8);
+    --navy-20: rgba(39,24,126,0.12);
+    --navy-10: rgba(39,24,126,0.07);
+    --bg: #F7F7FF;
+    --white: #ffffff;
+    --text: #1a1240;
+    --muted: rgba(39,24,126,0.5);
+    --sidebar-w: 260px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ════════════════════════════════
+     SIDEBAR
+  ════════════════════════════════ */
+  .sidebar {
+    position: fixed;
+    top: 0; left: 0;
+    width: var(--sidebar-w);
+    height: 100vh;
+    background: var(--navy);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 30px;
+    z-index: 200;
+    overflow-y: auto;
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar-avatar {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800;
+    color: var(--navy);
+    margin-bottom: 14px;
+    border: 3px solid rgba(255,255,255,0.2);
+    flex-shrink: 0;
+  }
+
+  .sidebar-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--white);
+    text-align: center; line-height: 1.3;
+  }
+
+  .sidebar-role {
+    font-size: 0.76rem;
+    color: rgba(255,255,255,0.5);
+    margin-top: 4px;
+    text-align: center;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  .sidebar-divider {
+    width: 36px; height: 1px;
+    background: rgba(255,255,255,0.15);
+    margin: 22px 0;
+  }
+
+  nav { width: 100%; }
+
+  nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.875rem; font-weight: 500;
+    margin-bottom: 3px;
+    transition: all 0.2s;
+  }
+
+  nav a:hover, nav a.active {
+    background: rgba(247,247,255,0.12);
+    color: var(--white);
+  }
+
+  nav a.active { font-weight: 600; }
+
+  .nav-icon {
+    width: 28px; height: 28px;
+    border-radius: 7px;
+    background: rgba(247,247,255,0.08);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; flex-shrink: 0;
+  }
+
+  nav a:hover .nav-icon, nav a.active .nav-icon {
+    background: rgba(247,247,255,0.18);
+  }
+
+  .sidebar-socials {
+    margin-top: auto;
+    display: flex; gap: 10px;
+    padding-top: 24px;
+  }
+
+  .sidebar-socials a {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    background: rgba(247,247,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    color: rgba(255,255,255,0.7);
+    text-decoration: none;
+    font-size: 0.75rem; font-weight: 700;
+    transition: all 0.2s;
+  }
+
+  .sidebar-socials a:hover { background: var(--bg); color: var(--navy); }
+
+  /* ════════════════════════════════
+     MOBILE TOPBAR
+  ════════════════════════════════ */
+  .topbar {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; height: 56px;
+    background: var(--navy);
+    z-index: 300;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+  }
+
+  .topbar-brand {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700;
+    color: var(--white);
+  }
+
+  .hamburger {
+    background: none; border: none; cursor: pointer;
+    display: flex; flex-direction: column;
+    gap: 5px; padding: 4px;
+  }
+
+  .hamburger span {
+    display: block; width: 22px; height: 2px;
+    background: var(--white); border-radius: 2px;
+    transition: all 0.3s;
+  }
+
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  .overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 150;
+  }
+  .overlay.show { display: block; }
+
+  /* ════════════════════════════════
+     MAIN
+  ════════════════════════════════ */
+  .main {
+    margin-left: var(--sidebar-w);
+    flex: 1; min-width: 0;
+    display: flex; flex-direction: column;
+  }
+
+  /* ════════════════════════════════
+     HERO
+  ════════════════════════════════ */
+  .hero {
+    background: var(--navy);
+    padding: 64px 56px 58px;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; gap: 48px;
+    min-height: 400px;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; top: -100px; right: -100px;
+    width: 380px; height: 380px; border-radius: 50%;
+    border: 60px solid rgba(247,247,255,0.05);
+    pointer-events: none;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute; bottom: -60px; right: 220px;
+    width: 160px; height: 160px; border-radius: 50%;
+    border: 30px solid rgba(247,247,255,0.04);
+    pointer-events: none;
+  }
+
+  .hero-text { flex: 1; z-index: 2; min-width: 0; }
+
+  .hero-eyebrow {
+    font-size: 0.71rem; font-weight: 600;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: rgba(247,247,255,0.45);
+    margin-bottom: 12px;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 4.5vw, 3.5rem);
+    font-weight: 800;
+    color: var(--white);
+    line-height: 1.08; margin-bottom: 8px;
+  }
+
+  .hero-title em { font-style: normal; color: var(--bg); }
+
+  .hero-subtitle {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.1rem, 2.2vw, 1.6rem);
+    font-weight: 700;
+    color: rgba(247,247,255,0.5);
+    margin-bottom: 20px; letter-spacing: 0.02em;
+  }
+
+  .hero-desc {
+    font-size: 0.875rem; line-height: 1.8;
+    color: rgba(247,247,255,0.6);
+    max-width: 500px;
+  }
+
+  .hero-cta {
+    display: flex; gap: 12px;
+    margin-top: 28px; flex-wrap: wrap;
+  }
+
+  .btn {
+    padding: 11px 26px; border-radius: 50px;
+    font-size: 0.85rem; font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    display: inline-flex; align-items: center; gap: 7px;
+    border: none; cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-primary { background: var(--bg); color: var(--navy); }
+  .btn-primary:hover {
+    background: var(--white);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+
+  .btn-ghost {
+    background: rgba(247,247,255,0.1);
+    color: var(--white);
+    border: 1px solid rgba(247,247,255,0.22);
+  }
+  .btn-ghost:hover { background: rgba(247,247,255,0.18); }
+
+  .hero-image-wrap { z-index: 2; flex-shrink: 0; }
+
+  .hero-photo-placeholder {
+    width: 210px; height: 255px;
+    border-radius: 20px;
+    background: rgba(247,247,255,0.06);
+    border: 2px dashed rgba(247,247,255,0.18);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 10px;
+    color: rgba(247,247,255,0.3);
+    font-size: 0.78rem; text-align: center; padding: 20px;
+  }
+
+  .ph-icon { font-size: 2.4rem; }
+
+  /* ════════════════════════════════
+     SECTIONS
+  ════════════════════════════════ */
+  .sections { padding: 56px 56px 72px; }
+  .section { margin-bottom: 64px; }
+
+  .section-label {
+    font-size: 0.7rem; font-weight: 700;
+    letter-spacing: 0.22em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.75rem; font-weight: 800;
+    color: var(--navy); margin-bottom: 28px;
+    display: inline-flex; align-items: center; gap: 12px;
+  }
+
+  .section-title::after {
+    content: '';
+    display: block; width: 40px; height: 3px;
+    background: var(--navy); opacity: 0.2; border-radius: 2px;
+  }
+
+  /* ════════════════════════════════
+     SKILLS
+  ════════════════════════════════ */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(248px, 1fr));
+    gap: 14px;
+  }
+
+  .skill-card {
+    background: var(--white);
+    border-radius: 14px; padding: 20px 22px;
+    border: 1px solid var(--navy-20);
+  }
+
+  .skill-card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem; font-weight: 700;
+    color: var(--navy); text-transform: uppercase;
+    letter-spacing: 0.07em; margin-bottom: 12px;
+    display: flex; align-items: center; gap: 7px;
+  }
+
+  .skill-card-title::before {
+    content: '';
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--navy); flex-shrink: 0;
+  }
+
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+
+  .tag {
+    font-size: 0.74rem; font-weight: 500;
+    padding: 4px 11px; border-radius: 20px;
+    background: var(--navy-10); color: var(--navy);
+    border: 1px solid var(--navy-20);
+  }
+
+  /* ════════════════════════════════
+     EXPERIENCE
+  ════════════════════════════════ */
+  .timeline { padding-left: 26px; position: relative; }
+
+  .timeline::before {
+    content: '';
+    position: absolute; left: 0; top: 10px; bottom: 0;
+    width: 2px; background: var(--navy-20); border-radius: 2px;
+  }
+
+  .timeline-item {
+    position: relative;
+    background: var(--white); border-radius: 14px;
+    padding: 22px 24px; border: 1px solid var(--navy-20);
+    margin-bottom: 20px;
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute; left: -34px; top: 26px;
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--navy); border: 3px solid var(--bg);
+  }
+
+  .timeline-header {
+    display: flex; justify-content: space-between;
+    align-items: flex-start; gap: 12px;
+    flex-wrap: wrap; margin-bottom: 12px;
+  }
+
+  .timeline-role {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700; color: var(--navy);
+  }
+
+  .timeline-company {
+    font-size: 0.83rem; color: var(--muted);
+    font-weight: 500; margin-top: 2px;
+  }
+
+  .timeline-date {
+    font-size: 0.74rem; font-weight: 600; color: var(--navy);
+    background: var(--navy-10); border: 1px solid var(--navy-20);
+    padding: 4px 12px; border-radius: 20px; white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .timeline-bullets { list-style: none; }
+
+  .timeline-bullets li {
+    font-size: 0.855rem; line-height: 1.72;
+    color: var(--muted); padding-left: 14px;
+    position: relative; margin-bottom: 5px;
+  }
+
+  .timeline-bullets li::before {
+    content: '▸';
+    position: absolute; left: 0;
+    color: var(--navy); opacity: 0.45;
+    font-size: 0.68rem; top: 3px;
+  }
+
+  /* ════════════════════════════════
+     PROJECTS
+  ════════════════════════════════ */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(316px, 1fr));
+    gap: 16px;
+  }
+
+  .project-card {
+    background: var(--white);
+    border-radius: 16px; padding: 24px 26px;
+    border: 1px solid var(--navy-20);
+    position: relative; overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .project-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 32px rgba(39,24,126,0.1);
+  }
+
+  .project-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 3px;
+    background: var(--navy); opacity: 0.12;
+    transition: opacity 0.2s;
+  }
+
+  .project-card:hover::before { opacity: 1; }
+
+  .project-number {
+    font-family: 'Syne', sans-serif;
+    font-size: 2.8rem; font-weight: 800;
+    color: var(--navy-10);
+    position: absolute; top: 10px; right: 18px;
+    line-height: 1; user-select: none;
+  }
+
+  .project-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.97rem; font-weight: 700;
+    color: var(--navy); margin-bottom: 10px;
+    padding-right: 50px; line-height: 1.4;
+  }
+
+  .project-stack { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 14px; }
+
+  .project-tag {
+    font-size: 0.7rem; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+    background: var(--navy); color: var(--bg);
+  }
+
+  .project-bullets { list-style: none; }
+
+  .project-bullets li {
+    font-size: 0.83rem; line-height: 1.68;
+    color: var(--muted); padding-left: 14px;
+    position: relative; margin-bottom: 4px;
+  }
+
+  .project-bullets li::before {
+    content: '▸';
+    position: absolute; left: 0;
+    color: var(--navy); opacity: 0.4;
+    font-size: 0.68rem; top: 3px;
+  }
+
+  /* ════════════════════════════════
+     EDUCATION
+  ════════════════════════════════ */
+  .edu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 14px;
+  }
+
+  .edu-card {
+    background: var(--white);
+    border-radius: 14px; padding: 24px;
+    border: 1px solid var(--navy-20);
+    display: flex; flex-direction: column; gap: 6px;
+    transition: transform 0.2s;
+  }
+
+  .edu-card:hover { transform: translateY(-3px); }
+
+  .edu-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: var(--navy-10); border: 1px solid var(--navy-20);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem; margin-bottom: 4px;
+  }
+
+  .edu-degree {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700; color: var(--navy);
+  }
+
+  .edu-uni { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  .edu-meta {
+    display: flex; justify-content: space-between;
+    align-items: center; flex-wrap: wrap; gap: 6px;
+    margin-top: 10px; padding-top: 10px;
+    border-top: 1px solid var(--navy-10);
+  }
+
+  .edu-year { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+  .edu-cgpa {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.95rem; font-weight: 700; color: var(--navy);
+  }
+
+  /* ════════════════════════════════
+     CONTACT
+  ════════════════════════════════ */
+  .contact-wrap {
+    background: var(--navy);
+    border-radius: 20px; padding: 40px;
+  }
+
+  .contact-wrap .section-label { color: rgba(247,247,255,0.4); }
+  .contact-wrap .section-title { color: var(--white); }
+  .contact-wrap .section-title::after { background: rgba(247,247,255,0.2); }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 12px;
+  }
+
+  .contact-item {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(247,247,255,0.07);
+    border: 1px solid rgba(247,247,255,0.1);
+    border-radius: 12px; padding: 14px 16px;
+    color: var(--white);
+    text-decoration: none; font-size: 0.84rem; font-weight: 500;
+    transition: background 0.2s;
+  }
+
+  .contact-item:hover { background: rgba(247,247,255,0.13); }
+
+  .contact-icon {
+    width: 36px; height: 36px; border-radius: 9px;
+    background: rgba(247,247,255,0.13);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.85rem; font-weight: 700; color: var(--white);
+    flex-shrink: 0;
+  }
+
+  .contact-label {
+    display: block; font-size: 0.67rem;
+    color: rgba(247,247,255,0.4);
+    margin-bottom: 2px; text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* ════════════════════════════════
+     REVEAL ANIMATION
+  ════════════════════════════════ */
+  .reveal {
+    opacity: 0; transform: translateY(20px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ════════════════════════════════
+     SCROLLBAR
+  ════════════════════════════════ */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--navy-20); border-radius: 4px; }
+
+  /* ════════════════════════════════
+     RESPONSIVE — TABLET
+  ════════════════════════════════ */
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .topbar { display: flex; }
+    .main { margin-left: 0; padding-top: 56px; }
+    .hero { padding: 40px 24px 36px; flex-direction: column; align-items: flex-start; min-height: unset; gap: 32px; }
+    .hero-image-wrap { align-self: center; }
+    .sections { padding: 36px 20px 56px; }
+    .contact-wrap { padding: 28px 20px; }
+  }
+
+  /* ════════════════════════════════
+     RESPONSIVE — MOBILE
+  ════════════════════════════════ */
+  @media (max-width: 520px) {
+    .hero-title { font-size: 2rem; }
+    .hero-subtitle { font-size: 1.1rem; }
+    .hero-photo-placeholder { width: 160px; height: 195px; }
+    .skills-grid,
+    .projects-grid,
+    .edu-grid,
+    .contact-grid { grid-template-columns: 1fr; }
+    .timeline-header { flex-direction: column; }
+    .timeline-date { align-self: flex-start; }
+    .btn { padding: 10px 20px; font-size: 0.82rem; }
+    .section-title { font-size: 1.45rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MOBILE TOPBAR -->
+<header class="topbar" id="topbar">
+  <span class="topbar-brand">Praveen Krishnan</span>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-avatar">PK</div>
+  <div class="sidebar-name">Praveen Krishnan</div>
+  <div class="sidebar-role">Data Engineer</div>
+  <div class="sidebar-divider"></div>
+  <nav id="nav">
+    <a href="#hero" class="active"><span class="nav-icon">🏠</span>Home</a>
+    <a href="#skills"><span class="nav-icon">⚙️</span>Skills</a>
+    <a href="#experience"><span class="nav-icon">💼</span>Experience</a>
+    <a href="#projects"><span class="nav-icon">🗂️</span>Projects</a>
+    <a href="#education"><span class="nav-icon">🎓</span>Education</a>
+    <a href="#contact"><span class="nav-icon">✉️</span>Contact</a>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="hero-text">
+      <div class="hero-eyebrow">✦ Welcome to my world</div>
+      <h1 class="hero-title">Hi, I'm<br><em>Praveen</em><br>Krishnan</h1>
+      <div class="hero-subtitle">Data Engineer</div>
+      <p class="hero-desc">Results-driven Data Engineer specialising in production-grade ETL/ELT pipelines, Azure cloud services, and scalable Medallion Architecture. Passionate about building analytics-ready data platforms that drive real business decisions.</p>
+      <div class="hero-cta">
+        <a href="#contact" class="btn btn-primary">✉ Get In Touch</a>
+        <a href="#projects" class="btn btn-ghost">View Projects →</a>
+      </div>
+    </div>
+    <div class="hero-image-wrap">
+      <div class="hero-photo-placeholder">
+        <span class="ph-icon">🖼️</span>
+        <span>Your photo<br>goes here</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTENT -->
+  <div class="sections">
+
+    <!-- SKILLS -->
+    <section class="section" id="skills">
+      <div class="section-label">What I work with</div>
+      <h2 class="section-title">Technical Skills</h2>
+      <div class="skills-grid">
+        <div class="skill-card reveal">
+          <div class="skill-card-title">Languages</div>
+          <div class="skill-tags">
+            <span class="tag">Python</span><span class="tag">Pandas</span>
+            <span class="tag">PySpark</span><span class="tag">SQL</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-card-title">Databases</div>
+          <div class="skill-tags">
+            <span class="tag">MS SQL Server</span><span class="tag">PostgreSQL</span>
+            <span class="tag">Delta Lake</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-card-title">Azure Cloud</div>
+          <div class="skill-tags">
+            <span class="tag">Azure Data Factory</span><span class="tag">Databricks</span>
+            <span class="tag">Synapse Analytics</span><span class="tag">ADLS Gen2</span>
+            <span class="tag">Event Hubs</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-card-title">Big Data</div>
+          <div class="skill-tags">
+            <span class="tag">Apache Spark</span><span class="tag">Apache Kafka</span>
+            <span class="tag">Apache Airflow</span><span class="tag">Medallion Architecture</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-card-title">DevOps</div>
+          <div class="skill-tags">
+            <span class="tag">Git</span><span class="tag">Docker</span>
+            <span class="tag">GitHub Actions</span><span class="tag">CI/CD</span>
+            <span class="tag">Bash</span>
+          </div>
+        </div>
+        <div class="skill-card reveal">
+          <div class="skill-card-title">Concepts & Practices</div>
+          <div class="skill-tags">
+            <span class="tag">ETL / ELT</span><span class="tag">Star Schema</span>
+            <span class="tag">SCD Type 1 & 2</span><span class="tag">Data Warehousing</span>
+            <span class="tag">Agile / Jira</span><span class="tag">pytest</span>
+            <span class="tag">Great Expectations</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <section class="section" id="experience">
+      <div class="section-label">Where I've worked</div>
+      <h2 class="section-title">Experience</h2>
+      <div class="timeline">
+        <div class="timeline-item reveal">
+          <div class="timeline-header">
+            <div>
+              <div class="timeline-role">Data Analyst Intern</div>
+              <div class="timeline-company">Abhyaz</div>
+            </div>
+            <div class="timeline-date">Nov 2024 – Mar 2025</div>
+          </div>
+          <ul class="timeline-bullets">
+            <li>Processed, cleaned, and structured business data across Zoho CRM, Zoho Sheets, Zoho Recruit, and Zoho Campaigns — ensuring analytics-ready datasets for downstream reporting.</li>
+            <li>Performed data collection, mapping, and deduplication, improving data consistency and reliability across CRM and recruitment systems.</li>
+            <li>Supported process optimisation by maintaining clean marketing and recruitment data, enabling smoother downstream reporting and decision-making.</li>
+            <li>Built a strong foundation in data quality management and operational workflows directly transferable to cloud-based ETL and data engineering roles.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section class="section" id="projects">
+      <div class="section-label">What I've built</div>
+      <h2 class="section-title">Projects</h2>
+      <div class="projects-grid">
+
+        <div class="project-card reveal">
+          <div class="project-number">01</div>
+          <div class="project-title">Production-Grade ETL Pipeline</div>
+          <div class="project-stack">
+            <span class="project-tag">Python</span><span class="project-tag">Pandas</span>
+            <span class="project-tag">Docker</span><span class="project-tag">GitHub Actions</span>
+            <span class="project-tag">pytest</span>
+          </div>
+          <ul class="project-bullets">
+            <li>Built a modular, config-driven ETL pipeline processing 10,000+ records with reusable extraction, transformation, and loading components.</li>
+            <li>Achieved 80%+ code coverage via pytest unit tests with structured logging across INFO / WARNING / ERROR levels.</li>
+            <li>Dockerized for 100% environment reproducibility; CI/CD fully automated via GitHub Actions with zero manual steps.</li>
+          </ul>
+        </div>
+
+        <div class="project-card reveal">
+          <div class="project-number">02</div>
+          <div class="project-title">Data Warehouse & Medallion Architecture</div>
+          <div class="project-stack">
+            <span class="project-tag">MS SQL Server</span><span class="project-tag">PySpark</span>
+            <span class="project-tag">Star Schema</span><span class="project-tag">SCD Type 2</span>
+          </div>
+          <ul class="project-bullets">
+            <li>Designed a Star Schema with 5+ fact and dimension tables, optimising analytical query performance by reducing join complexity.</li>
+            <li>Implemented Medallion Architecture (Bronze → Silver → Gold) with layered transformation logic.</li>
+            <li>Applied SCD Type 2 to maintain full historical data lineage across slowly changing dimension attributes.</li>
+          </ul>
+        </div>
+
+        <div class="project-card reveal">
+          <div class="project-number">03</div>
+          <div class="project-title">On-Premise Streaming & Orchestration Pipeline</div>
+          <div class="project-stack">
+            <span class="project-tag">Apache Airflow</span><span class="project-tag">Apache Kafka</span>
+            <span class="project-tag">PostgreSQL</span><span class="project-tag">Docker Compose</span>
+          </div>
+          <ul class="project-bullets">
+            <li>Orchestrated multi-task ETL workflows using Airflow DAGs with retry logic, task dependencies, and failure alerting.</li>
+            <li>Built a real-time Kafka streaming pipeline with producer-consumer architecture processing live event data end-to-end.</li>
+            <li>Containerized the entire stack via Docker Compose — one-command setup with zero manual installation.</li>
+          </ul>
+        </div>
+
+        <div class="project-card reveal">
+          <div class="project-number">04</div>
+          <div class="project-title">Azure Cloud Streaming Pipeline — Uber Taxi Rides</div>
+          <div class="project-stack">
+            <span class="project-tag">Event Hubs</span><span class="project-tag">ADF</span>
+            <span class="project-tag">Databricks</span><span class="project-tag">Synapse</span>
+            <span class="project-tag">Delta Lake</span><span class="project-tag">ADLS Gen2</span>
+          </div>
+          <ul class="project-bullets">
+            <li>Ingested real-time NYC Taxi ride data via Azure Event Hubs, replicating Kafka-compatible pub-sub streaming at cloud scale.</li>
+            <li>Processed streaming data with PySpark on Databricks following Medallion Architecture in Delta Lake format.</li>
+            <li>Orchestrated via Azure Data Factory; served analytics through Azure Synapse Analytics for BI reporting.</li>
+          </ul>
+        </div>
+
+        <div class="project-card reveal">
+          <div class="project-number">05</div>
+          <div class="project-title">Unified Data Lakehouse</div>
+          <div class="project-stack">
+            <span class="project-tag">Airbyte</span><span class="project-tag">PostgreSQL</span>
+            <span class="project-tag">PySpark</span><span class="project-tag">Delta Lake</span>
+            <span class="project-tag">Power BI</span><span class="project-tag">Docker</span>
+          </div>
+          <ul class="project-bullets">
+            <li>Automated data ingestion using Airbyte connecting source systems to PostgreSQL staging with zero-code connector configuration.</li>
+            <li>Followed Lakehouse pattern — staging in PostgreSQL, processing in PySpark, serving analytics via Delta/Parquet to Power BI.</li>
+            <li>Deployed entirely on Docker; only Docker and Git required, demonstrating strong DevOps maturity.</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- EDUCATION -->
+    <section class="section" id="education">
+      <div class="section-label">Where I studied</div>
+      <h2 class="section-title">Education</h2>
+      <div class="edu-grid">
+        <div class="edu-card reveal">
+          <div class="edu-icon">🎓</div>
+          <div class="edu-degree">Master of Science in Data Science</div>
+          <div class="edu-uni">Kalasalingam University of Research and Education, Virudhunagar &mdash; Distance Education</div>
+          <div class="edu-meta">
+            <span class="edu-year">2023 – 2025</span>
+            <span class="edu-cgpa">CGPA 8.20</span>
+          </div>
+        </div>
+        <div class="edu-card reveal">
+          <div class="edu-icon">🏛️</div>
+          <div class="edu-degree">Bachelor of Computer Applications</div>
+          <div class="edu-uni">SASTRA University, Thanjavur</div>
+          <div class="edu-meta">
+            <span class="edu-year">2019 – 2022</span>
+            <span class="edu-cgpa">CGPA 7.30</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="section" id="contact">
+      <div class="contact-wrap reveal">
+        <div class="section-label">Let's connect</div>
+        <h2 class="section-title">Get In Touch</h2>
+        <div class="contact-grid">
+          <a href="mailto:praveenkrishnan18k@gmail.com" class="contact-item">
+            <div class="contact-icon">✉</div>
+            <div>
+              <span class="contact-label">Email</span>
+              praveenkrishnan18k@gmail.com
+            </div>
+          </a>
+          <a href="tel:8056150713" class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div>
+              <span class="contact-label">Phone</span>
+              +91 8056150713
+            </div>
+          </a>
+          <a href="https://linkedin.com" target="_blank" class="contact-item">
+            <div class="contact-icon">in</div>
+            <div>
+              <span class="contact-label">LinkedIn</span>
+              View Profile →
+            </div>
+          </a>
+          <a href="https://github.com" target="_blank" class="contact-item">
+            <div class="contact-icon">GH</div>
+            <div>
+              <span class="contact-label">GitHub</span>
+              View Repositories →
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<script>
+  /* Mobile menu */
+  const hamburger = document.getElementById('hamburger');
+  const sidebar   = document.getElementById('sidebar');
+  const overlay   = document.getElementById('overlay');
+
+  function openMenu()  { sidebar.classList.add('open'); overlay.classList.add('show'); hamburger.classList.add('open'); }
+  function closeMenu() { sidebar.classList.remove('open'); overlay.classList.remove('show'); hamburger.classList.remove('open'); }
+
+  hamburger.addEventListener('click', () => sidebar.classList.contains('open') ? closeMenu() : openMenu());
+  overlay.addEventListener('click', closeMenu);
+
+  document.querySelectorAll('#nav a').forEach(a => {
+    a.addEventListener('click', () => { if (window.innerWidth < 900) closeMenu(); });
+  });
+
+  /* Active nav */
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks  = document.querySelectorAll('#nav a');
+
+  new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.remove('active'));
+        const a = document.querySelector(`#nav a[href="#${e.target.id}"]`);
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 }).observe && sections.forEach(s =>
+    new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          navLinks.forEach(a => a.classList.remove('active'));
+          const a = document.querySelector(`#nav a[href="#${e.target.id}"]`);
+          if (a) a.classList.add('active');
+        }
+      });
+    }, { threshold: 0.3 }).observe(s)
+  );
+
+  /* Reveal on scroll */
+  const revealIO = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); revealIO.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+
+  document.querySelectorAll('.reveal').forEach(el => revealIO.observe(el));
+</script>
+</body>
+</html>
